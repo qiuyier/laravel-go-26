@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<title>创建帖子</title>
+<h1>创建帖子</h1>
+<form method="post" action="{{route "posts.store"}}">
+    {{csrfField}}
+    <p>
+        <label for="title">标题</label>
+        <input id="title" name="title" value="{{old "title"}}">
+        {{with error "title"}}<span role="alert">{{.}}</span>{{end}}
+    </p>
+    <p>
+        <label for="body">正文</label>
+        <textarea id="body" name="body">{{old "body"}}</textarea>
+        {{with error "body"}}<span role="alert">{{.}}</span>{{end}}
+    </p>
+    <button type="submit">发布</button>
+</form>
+</html>

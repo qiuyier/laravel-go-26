@@ -1,0 +1,5 @@
+/.env
+/*.sqlite
+/*.sqlite-*
+/storage/
+/posts-demo
