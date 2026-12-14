@@ -31,9 +31,17 @@ laravel migrate
 laravel dev
 ```
 
-打开 [http://localhost:8000](http://localhost:8000)，依次点击「查看工单」和「返回首页」。直接刷新 `/tickets` 也能打开工单列表。全新数据库的工单列表显示「暂无工单」。
+打开 [http://localhost:8002](http://localhost:8002)，依次点击「查看工单」和「返回首页」。点击后应看到地址栏变为 `/tickets`、页面显示「工单列表」和「暂无工单」。直接刷新列表页也能打开。
 
-如果 8000 已被占用，在 `.env` 中设置空闲的 `SERVER_PORT`，并把 `APP_URL` 的端口改成同一个值，然后重启 `laravel dev`。数据库首次启动时若迁移连接失败，等 `docker exec laravel-go-26-support-db pg_isready -U postgres -d support` 返回 `accepting connections` 再重试。
+本仓库用 8002，方便和 `laravel new support --go` 生成的默认 8000 实例同时运行。已有 `.env` 时，设置 `SERVER_PORT=8002` 和 `APP_URL=http://localhost:8002` 后重启 `laravel dev`。如果 8002 也被占用，可以把两项改成同一个空闲端口。
+
+数据库首次启动时若迁移连接失败，等 `docker exec laravel-go-26-support-db pg_isready -U postgres -d support` 返回 `accepting connections` 再重试。
+
+## 请求成功，页面没跳转
+
+如果 `/tickets` 返回了 `component: "Tickets/Index"`，浏览器需要找到对应的 [`resources/js/pages/Tickets/Index.tsx`](resources/js/pages/Tickets/Index.tsx)。`Tickets` 和 `Index` 都要保持大小写一致。误写为 `Tickets/index.tsx` 时，即使请求返回 `200`，Console 仍会报 `Page not found: Tickets/Index`，页面会停在首页。
+
+如果系统无法直接更改文件名的大小写，先把 `index.tsx` 改成 `index-temp.tsx`，再改成 `Index.tsx`，最后刷新首页重试。开发模式响应里的 `version` 可能是空字符串。
 
 ## 验证与源码
 
