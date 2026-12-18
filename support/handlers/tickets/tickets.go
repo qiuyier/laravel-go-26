@@ -3,10 +3,16 @@ package tickets
 import (
 	"go.laravel.com/inertia"
 	"go.laravel.com/web"
+
+	"app/services"
 )
 
-func Index(_ *web.Request) *web.Response {
+func Index(r *web.Request) *web.Response {
+	routing := services.From(r).TicketRouting
+
 	return inertia.Render("Tickets/Index", inertia.Props{
-		"heading": "工单列表",
+		"heading":     "工单列表",
+		"billingTeam": routing.TeamFor("billing"),
+		"otherTeam":   routing.TeamFor("other"),
 	})
 }

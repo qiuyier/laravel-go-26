@@ -1,11 +1,11 @@
-# Support 工单系统 · 第 02 期
+# Support 工单系统 · 第 03 期
 
-基于 Laravel Go 官方应用模板 `v0.3.0`。从首页点击「查看工单」可进入 `/tickets`，再点击「返回首页」回到首页。两条路由都由 Go 注册，页面由 Inertia 交给 React 渲染。
+项目使用 Laravel Go `v0.3.0`。第 03 期沿用第 02 期的工单页，加入只读的工单分流预览。应用启动时按配置构造分流规则，工单页从请求上下文获取规则，并显示两种示例类型的处理组。
 
 ## 环境
 
 - Go 1.27
-- Laravel CLI。本期用 `0.4.0` 验证。
+- Laravel CLI，用于运行 `laravel dev` 和项目命令。
 - Node.js `22.18+`（22 系列）、`24.11+`（24 系列）或 `26+`。具体范围见 `package.json`。
 - Docker 或可用的本地 PostgreSQL。
 
@@ -31,11 +31,21 @@ laravel migrate
 laravel dev
 ```
 
-打开 [http://localhost:8002](http://localhost:8002)，依次点击「查看工单」和「返回首页」。点击后应看到地址栏变为 `/tickets`、页面显示「工单列表」和「暂无工单」。直接刷新列表页也能打开。
+打开 [http://localhost:8002](http://localhost:8002) 后点击「查看工单」。地址栏应变为 `/tickets`，页面上的「工单分流预览」会显示账单类为 `billing`、其他类型为 `general`。刷新后仍可查看预览，再点击「返回首页」。
 
 本仓库用 8002，方便和 `laravel new support --go` 生成的默认 8000 实例同时运行。已有 `.env` 时，设置 `SERVER_PORT=8002` 和 `APP_URL=http://localhost:8002` 后重启 `laravel dev`。如果 8002 也被占用，可以把两项改成同一个空闲端口。
 
 数据库首次启动时若迁移连接失败，等 `docker exec laravel-go-26-support-db pg_isready -U postgres -d support` 返回 `accepting connections` 再重试。
+
+## 切换默认处理组
+
+停止当前开发进程，在 `support/` 目录用下列命令启动。
+
+```sh
+SUPPORT_DEFAULT_TEAM=triage laravel dev
+```
+
+再打开 `/tickets`。账单类仍显示 `billing`，其他类型会变成 `triage`。也可以把 `SUPPORT_DEFAULT_TEAM=triage` 写入 `.env` 后重启应用。变量缺失或为空时，应用使用 `general`。预览用固定的示例类型计算分流结果。
 
 ## 请求成功，页面没跳转
 
@@ -53,8 +63,9 @@ npm run check
 npm run build
 ```
 
-- [Go 路由](routes/web.go) 和 [工单列表 Handler](handlers/tickets/tickets.go)
+- [应用装配](bootstrap/app.go)、[服务构造](services/services.go) 和 [工单分流规则](ticketing/routing.go)
+- [工单列表 Handler](handlers/tickets/tickets.go)
 - [首页](resources/js/pages/Welcome.tsx) 和 [工单列表页](resources/js/pages/Tickets/Index.tsx)
-- [页面功能测试](tests/feature/welcome_test.go)
+- [分流预览功能测试](tests/feature/tickets_test.go)
 
 本期应用保留了 [Laravel Go 模板的 MIT 许可](LICENSE.md)。
