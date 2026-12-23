@@ -8,6 +8,7 @@
 | --- | --- | --- |
 | 01 | Laravel 出了 Go 版：Go 开发者该看，还是该笑？ | [创建帖子的两种写法](examples/ep01/) |
 | 02 | 10 分钟跑起来：`laravel new --go` 到一个能点的页面 | [Support 工单系统](https://github.com/qiuyier/laravel-go-26/tree/ep02/support) |
-| 03 | 没有 Facade、没有容器：Laravel 的“约定”在 Go 里长什么样 | [Support 工单分流预览](support/) |
+| 03 | 没有 Facade、没有容器：Laravel 的“约定”在 Go 里长什么样 | [Support 工单分流预览](https://github.com/qiuyier/laravel-go-26/tree/ep03-v1/support) |
+| 04 | 一个请求的一生：从 net/http 到你的 Handler | [Support 工单请求计时](support/) |
 
 每期示例会注明验证过的 Laravel Go 版本、所需工具、启动命令和预期结果。文章中的示例链接指向对应版本的 Git tag。

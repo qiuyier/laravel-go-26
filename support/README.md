@@ -1,6 +1,6 @@
-# Support 工单系统 · 第 03 期
+# Support 工单系统 · 第 04 期
 
-项目使用 Laravel Go `v0.3.0`。第 03 期沿用第 02 期的工单页，加入只读的工单分流预览。应用启动时按配置构造分流规则，工单页从请求上下文获取规则，并显示两种示例类型的处理组。
+项目使用 Laravel Go `v0.3.0`，沿用第 03 期的工单分流预览。在 `/tickets` 上加了一层路由级中间件，通过 `Server-Timing` 响应头展示工单路由内部处理的耗时。
 
 ## 环境
 
@@ -37,6 +37,18 @@ laravel dev
 
 数据库首次启动时若迁移连接失败，等 `docker exec laravel-go-26-support-db pg_isready -U postgres -d support` 返回 `accepting connections` 再重试。
 
+## 查看响应头
+
+在浏览器的 Network 面板中选中 `/tickets` 请求，可以在 Response Headers 里看到 `Server-Timing` 和 `X-Request-Id`。也可以另开一个终端直接发送 GET 请求。
+
+```sh
+curl -sS -D - -o /dev/null http://localhost:8002/tickets
+curl -sS -D - -o /dev/null http://localhost:8002/
+curl -sS -D - -o /dev/null http://localhost:8002/up
+```
+
+`/tickets` 的计时头形如 `Server-Timing: tickets;dur=0.123`，单位为毫秒。其他两个响应没有这项计时。要找同一次请求的服务端日志，可以在 Go 服务输出中按响应里的 `X-Request-Id` 查找 `request_id`。
+
 ## 切换默认处理组
 
 停止当前开发进程，在 `support/` 目录用下列命令启动。
@@ -64,8 +76,8 @@ npm run build
 ```
 
 - [应用装配](bootstrap/app.go)、[服务构造](services/services.go) 和 [工单分流规则](ticketing/routing.go)
-- [工单列表 Handler](handlers/tickets/tickets.go)
+- [工单路由](routes/web.go)、[计时中间件](handlers/tickets/timing.go) 和 [列表 Handler](handlers/tickets/tickets.go)
 - [首页](resources/js/pages/Welcome.tsx) 和 [工单列表页](resources/js/pages/Tickets/Index.tsx)
-- [分流预览功能测试](tests/feature/tickets_test.go)
+- [分流预览与响应头测试](tests/feature/tickets_test.go)
 
 本期应用保留了 [Laravel Go 模板的 MIT 许可](LICENSE.md)。

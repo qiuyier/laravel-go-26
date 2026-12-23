@@ -13,7 +13,9 @@ import (
 
 func Web(route *routing.Router, cfg *config.Config) {
 	route.Get("/", welcome.Show)
-	route.Get("/tickets", tickets.Index).Name("tickets.index")
+	route.Get("/tickets", tickets.Index).
+		Name("tickets.index").
+		Middleware(web.MiddlewareFunc(tickets.ServerTiming))
 
 	route.Fallback(func(*web.Request) *web.Response {
 		return web.Abort(http.StatusNotFound)
