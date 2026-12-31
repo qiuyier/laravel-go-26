@@ -1,6 +1,6 @@
-# Support 工单系统 · 第 04 期
+# Support 工单系统 · 第 05 期
 
-项目使用 Laravel Go `v0.3.0`，沿用第 03 期的工单分流预览。在 `/tickets` 上加了一层路由级中间件，通过 `Server-Timing` 响应头展示工单路由内部处理的耗时。
+项目使用 Laravel Go `v0.3.0`。本期增加一个只读的示例工单详情页。Handler 在 `if err != nil` 里区分工单缺失和意外故障，分别用 `web.Abort` 和 `web.Fail` 响应。
 
 ## 环境
 
@@ -31,11 +31,21 @@ laravel migrate
 laravel dev
 ```
 
-打开 [http://localhost:8002](http://localhost:8002) 后点击「查看工单」。地址栏应变为 `/tickets`，页面上的「工单分流预览」会显示账单类为 `billing`、其他类型为 `general`。刷新后仍可查看预览，再点击「返回首页」。
+打开 [http://localhost:8002](http://localhost:8002)，点击「查看工单」，再点「查看示例工单」。详情地址是 `/tickets/SUP-1001`，标题为「无法下载账单」。点「返回工单列表」回到上一页。
 
 本仓库用 8002，方便和 `laravel new support --go` 生成的默认 8000 实例同时运行。已有 `.env` 时，设置 `SERVER_PORT=8002` 和 `APP_URL=http://localhost:8002` 后重启 `laravel dev`。如果 8002 也被占用，可以把两项改成同一个空闲端口。
 
 数据库首次启动时若迁移连接失败，等 `docker exec laravel-go-26-support-db pg_isready -U postgres -d support` 返回 `accepting connections` 再重试。
+
+## 验证详情与错误响应
+
+```sh
+curl -sS -o /dev/null -w '%{http_code}\n' http://localhost:8002/tickets/SUP-1001
+curl -i -H 'Accept: application/json' http://localhost:8002/tickets/SUP-9999
+go test -count=1 ./tests/feature -run 'Test(ShowsPreviewTicket|MissingPreviewTicketReturnsNotFound|UnexpectedPreviewTicketErrorIsReported)$' -v
+```
+
+第一条输出 `200`。第二条返回 `404`，JSON 的 `message` 为 `Not Found`。第三条会验证详情页、找不到工单，以及测试注入的意外错误。意外错误走 `web.Fail`，测试在关闭调试时同时断言 HTTP `500`、JSON `message: "Server Error"` 和原始错误仍可报告。
 
 ## 查看响应头
 
@@ -76,7 +86,8 @@ npm run build
 ```
 
 - [应用装配](bootstrap/app.go)、[服务构造](services/services.go) 和 [工单分流规则](ticketing/routing.go)
-- [工单路由](routes/web.go)、[计时中间件](handlers/tickets/timing.go) 和 [列表 Handler](handlers/tickets/tickets.go)
+- [工单路由](routes/web.go)、[只读示例数据](ticketing/preview.go) 和 [详情 Handler](handlers/tickets/show.go)
+- [详情和错误响应测试](tests/feature/ticket_details_test.go)
 - [首页](resources/js/pages/Welcome.tsx) 和 [工单列表页](resources/js/pages/Tickets/Index.tsx)
 - [分流预览与响应头测试](tests/feature/tickets_test.go)
 

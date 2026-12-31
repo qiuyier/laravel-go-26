@@ -4,9 +4,10 @@ interface Props {
     heading: string;
     billingTeam: string;
     otherTeam: string;
+    previewTicketID: string;
 }
 
-export default function Index({ heading, billingTeam, otherTeam }: Props) {
+export default function Index({ heading, billingTeam, otherTeam, previewTicketID }: Props) {
     return (
         <main className="mx-auto flex min-h-screen max-w-2xl flex-col justify-center gap-5 px-6 py-12">
             <Head title={heading} />
@@ -23,6 +24,9 @@ export default function Index({ heading, billingTeam, otherTeam }: Props) {
                     <dd>{otherTeam}</dd>
                 </dl>
             </section>
+            <Link href={`/tickets/${encodeURIComponent(previewTicketID)}`} className="self-start underline">
+                查看示例工单
+            </Link>
             <Link href="/" className="self-start underline">
                 返回首页
             </Link>
